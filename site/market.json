@@ -1,0 +1,170 @@
+{
+  "uretim": "2026-10-23T07:41:23.153Z",
+  "kaynak": "TCMB EVDS + Gold-API.com",
+  "degerler": {
+    "usdTL": {
+      "kod": "TP.DK.USD.S",
+      "son": 49.6281,
+      "sonTarih": "23-10-2026",
+      "yillikDegisimYaklasik": 0.18240688457332377
+    },
+    "gramAltinTL": {
+      "kod": "gold-api.com XAU x USDTRY / 31.1035",
+      "son": 6414.71,
+      "sonTarih": "23-10-2026",
+      "yillikDegisimYaklasik": 0.1156017391304347
+    },
+    "tufeEndeks": {
+      "kod": "TP.TUKFIY2025.GENEL",
+      "son": 137.23,
+      "sonTarih": "2026-9",
+      "yillikDegisimYaklasik": 0.29731518245415
+    },
+    "mevduatYillik": {
+      "kod": "TP.TRYTAS.MT06",
+      "son": 0.435,
+      "sonTarih": "16-10-2026",
+      "yillikDegisimYaklasik": -0.13518886679920472
+    },
+    "krediTasit": {
+      "kod": "TP.KTF11",
+      "son": 0.4363,
+      "sonTarih": "16-10-2026",
+      "yillikDegisimYaklasik": 0.2019283746556475
+    },
+    "krediKonut": {
+      "kod": "TP.KTF12",
+      "son": 0.415,
+      "sonTarih": "16-10-2026",
+      "yillikDegisimYaklasik": 0.09469796887364823
+    }
+  },
+  "atlananlar": [],
+  "hatalar": [],
+  "uzunDonemBuyume": {
+    "usdTL": {
+      "kod": "TP.DK.USD.S",
+      "oran": 0.19148266690729776,
+      "yil": 20,
+      "baslangicTarih": "2006-10",
+      "bitisTarih": "2026-10"
+    },
+    "gramAltinTL": {
+      "kod": "TP.MK.KUL.YTL",
+      "oran": 0.3074360686584856,
+      "yil": 20,
+      "baslangicTarih": "2006-5",
+      "bitisTarih": "2026-5"
+    },
+    "tufe": {
+      "kod": "TP.TUKFIY2025.GENEL",
+      "oran": 0.19173683241015738,
+      "yil": 20,
+      "baslangicTarih": "2006-9",
+      "bitisTarih": "2026-9"
+    },
+    "konut": {
+      "kod": "TP.KFE.TR",
+      "oran": 0.2772784730046376,
+      "yil": 16,
+      "baslangicTarih": "2010-9",
+      "bitisTarih": "2026-9"
+    },
+    "arac": {
+      "kod": "TP.TUKFIY2025.0711",
+      "oran": 0.17290999739758806,
+      "yil": 20,
+      "baslangicTarih": "2006-9",
+      "bitisTarih": "2026-9"
+    }
+  },
+  "reelFiyat": {
+    "aciklama": "Yıllık reel artış = (1 + fiyat artışı) / (1 + TÜFE) - 1; araç: TÜİK motorlu taşıtlar, konut: TCMB konut fiyat endeksi",
+    "arac": {
+      "son12Ay": -0.13220704170522246,
+      "ort13Yil": 0.0006336656273500108
+    },
+    "konut": {
+      "son12Ay": -0.056937854138291444,
+      "ort13Yil": 0.05079021451823551
+    }
+  },
+  "pencere": {
+    "1": {
+      "arac": 0.12580098002261586,
+      "konut": 0.22344883982418473,
+      "tufe": 0.29731518245415,
+      "mevduatBrut": 0.4680998717923077
+    },
+    "2": {
+      "arac": 0.16450532189505562,
+      "konut": 0.2717402068979957,
+      "tufe": 0.3149937906145559,
+      "mevduatBrut": 0.49976773333200003
+    },
+    "3": {
+      "arac": 0.16887051333039182,
+      "konut": 0.27248351128648474,
+      "tufe": 0.3721354949839615,
+      "mevduatBrut": 0.5051625225216216
+    },
+    "4": {
+      "arac": 0.2891192307556487,
+      "konut": 0.41637817373836405,
+      "tufe": 0.42921082673555344,
+      "mevduatBrut": 0.439658027210204
+    },
+    "5": {
+      "arac": 0.39753727902791836,
+      "konut": 0.6305355545231281,
+      "tufe": 0.5023591098273597,
+      "mevduatBrut": 0.3861999726770491
+    },
+    "6": {
+      "arac": 0.3678516698698062,
+      "konut": 0.5826977801053632,
+      "tufe": 0.4463539025762089,
+      "mevduatBrut": 0.34963484018219193
+    },
+    "7": {
+      "arac": 0.348282748311018,
+      "konut": 0.5357640206009155,
+      "tufe": 0.3939344899855366,
+      "mevduatBrut": 0.31412039215647075
+    },
+    "8": {
+      "arac": 0.28401058952839,
+      "konut": 0.46633678647108967,
+      "tufe": 0.3521701272177602,
+      "mevduatBrut": 0.30122570446701036
+    },
+    "9": {
+      "arac": 0.31258889883164964,
+      "konut": 0.41584491953822744,
+      "tufe": 0.3398728037086356,
+      "mevduatBrut": 0.283881406727523
+    },
+    "10": {
+      "arac": 0.30190741132333665,
+      "konut": 0.3808179554004192,
+      "tufe": 0.31508112454490633,
+      "mevduatBrut": 0.266619159779339
+    }
+  },
+  "beklenti": {
+    "kaynak": "TCMB Piyasa Katılımcıları Anketi (EVDS TP.PKAUO) ve politika faizi (TP.APIFON4)",
+    "anketTarihi": "2026-10",
+    "tufeYilSonu": 0.2963,
+    "tufe12Ay": 0.2389,
+    "tufe24Ay": 0.1794,
+    "faiz12Ay": 0.2901,
+    "faiz24Ay": 0.22390000000000002,
+    "politikaFaizi": 0.37,
+    "politikaFaiziTarih": "22-10-2026"
+  },
+  "kiraArtisi": {
+    "kod": "TP.TUKFIY2025.GENEL",
+    "oran": 0.31487642373591873,
+    "bitisTarih": "2026-9"
+  }
+}

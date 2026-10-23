@@ -1,0 +1,38 @@
+name: Piyasa verisi
+
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dagit.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: market.json uret
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+          EVDS_CIKTI: site/market.json
+        run: node veri/evds-cek.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: dagit
+        uses: actions/deploy-pages@v4

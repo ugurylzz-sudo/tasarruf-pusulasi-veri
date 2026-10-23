@@ -1,0 +1,189 @@
+{
+  "_not": "Adres EVDS 3 (evds2 adresi evds3 ana sayfasina yonlendiriyor). Seri kodlarini seri-ara.mjs ile bul, evds-cek.mjs --dene KOD ile dogrula, sonra dogrulandi=true yap. birim=yuzde ise deger 100e bolunur.",
+  "tabanUrl": "https://evds3.tcmb.gov.tr/igmevdsms-dis/",
+  "seriler": {
+    "usdTL": {
+      "kod": "TP.DK.USD.S",
+      "aciklama": "USD/TL doviz satis kuru (TP.DK.USD.S). Kullanici EVDS 3 ile 14.10.2026 dogruladi: 277 satir, son 49.3681",
+      "dogrulandi": true,
+      "birim": "deger"
+    },
+    "gramAltinTL": {
+      "kod": "TP.ALTINPIYASA.KAP05",
+      "aciklama": "EVDS Borsa Istanbul altin kapanis TL/gr. Verisi gec guncelleniyor (son kayit 25.08.2026): yalnizca bir yil onceki deger (yillik degisim) icin ve canli fiyat alinamazsa yedek olarak kullanilir. Guncel fiyat veri/maden-cek.mjs (Gold-API.com) ile hesaplanir",
+      "dogrulandi": true,
+      "birim": "deger"
+    },
+    "tufeEndeks": {
+      "kod": "TP.TUKFIY2025.GENEL",
+      "aciklama": "TUFE Genel Endeks (2025=100), aylik. Kullanici EVDS 3 ile 14.10.2026 dogruladi: 13 satir, son 2026-9 = 137.23. Tarih bicimi yyyy-a",
+      "dogrulandi": true,
+      "birim": "deger"
+    },
+    "mevduatYillik": {
+      "kod": "TP.TRYTAS.MT06",
+      "aciklama": "TL tasarruf (bireysel) mevduati, yeni acilan, toplam vade, agirlikli ortalama yillik faiz, % (BRUT, stopaj dusulmemis). Kullanici EVDS 3 ile 14.10.2026 dogruladi: 56 satir haftalik, son 02-10-2026 = 43.83. Birim yuzde: 100e bolunur",
+      "dogrulandi": true,
+      "birim": "yuzde"
+    },
+    "krediTasit": {
+      "kod": "TP.KTF11",
+      "aciklama": "Bankalarca taşıt kredisine uygulanan ağırlıklı ortalama yıllık faiz (TL, akım, %), haftalık. Kullanıcı hesabıyla EVDS 3'te doğrulandı: 02-10-2026 = 45.05. Birim yüzde: 100'e bölünür",
+      "dogrulandi": true,
+      "birim": "yuzde"
+    },
+    "krediKonut": {
+      "kod": "TP.KTF12",
+      "aciklama": "Bankalarca konut kredisine uygulanan ağırlıklı ortalama yıllık faiz (TL, akım, %), haftalık. EVDS 3'te doğrulandı: 02-10-2026 = 41.87. Birim yüzde: 100'e bölünür",
+      "dogrulandi": true,
+      "birim": "yuzde"
+    }
+  },
+  "madenler": {
+    "saglayici": "gold-api.com",
+    "altin": "XAU",
+    "gramOns": 31.1034768,
+    "not": "Anahtarsiz, ucretsiz. Kosullar: gold-api.com/terms (ticari kullanim izinli, surekliligi garantilemez). Dolar kuru EVDS TP.DK.USD.S ile gram TL hesaplanir. EVDS yerine kapatmak icin MADEN_KAYNAK=kapali"
+  },
+  "uzunSeriler": {
+    "_not": "Uzun dönem (varsayılan 20 yıl) bileşik yıllık büyüme için aylık seriler (frequency=5). Seri 20 yıla yetmezse mevcut en uzun tam yıl kullanılır (konut 2010'dan: 16 yıl); 10 yıla da yetmezse betik hata verir. Kodlar 17.10.2026'da EVDS seri listesinden doğrulandı.",
+    "usdTL": {
+      "kod": "TP.DK.USD.S",
+      "aciklama": "USD/TL döviz satış kuru, aylık ortalama (1990'dan)"
+    },
+    "gramAltinTL": {
+      "kod": "TP.MK.KUL.YTL",
+      "aciklama": "Külçe altın satış fiyatı TL/gr, Ankara Kuyumcular ve Saatçiler Odası, aylık (1990'dan; son gözlem birkaç ay geride olabilir)"
+    },
+    "tufe": {
+      "kod": "TP.TUKFIY2025.GENEL",
+      "aciklama": "TÜFE genel endeks (2005'ten)"
+    },
+    "konut": {
+      "kod": "TP.KFE.TR",
+      "aciklama": "TCMB Konut Fiyat Endeksi, Türkiye geneli (2010'dan)"
+    },
+    "arac": {
+      "kod": "TP.TUKFIY2025.0711",
+      "aciklama": "TÜİK TÜFE alt kalemi: Motorlu Taşıtlar (2005'ten)"
+    }
+  },
+  "beklentiSeriler": {
+    "_not": "TCMB Piyasa Katılımcıları Anketi, EVDS 3 veri grubu bie_pkauo (Uygun Ortalamalar), aylık. 21.10.2026'da seri-ara.mjs ile bulundu ve API ile çekilip doğrulandı: Ekim 2026 değerleri yılsonu 29,63 / 12 ay 23,89 / 24 ay 17,94 / 5 yıl 12,17; politika faizi yılsonu 35, 12 ay 29,01, 24 ay 22,39. Bu seriler evds-cek.mjs normal modunda ÇEKİLMEZ (market.json'a girmez); yalnız analiz içindir. Değerler % olarak gelir (23,89 = %23,89). 2012 öncesi seri sıfır değer içerir, 2013'ten başlayarak kullan.",
+    "tufeYilSonu": {
+      "kod": "TP.PKAUO.S01.D.U",
+      "aciklama": "Cari yıl sonu yıllık TÜFE beklentisi (%)",
+      "dogrulandi": true
+    },
+    "tufe12Ay": {
+      "kod": "TP.PKAUO.S01.E.U",
+      "aciklama": "12 ay sonrasının yıllık TÜFE beklentisi (%)",
+      "dogrulandi": true
+    },
+    "tufe24Ay": {
+      "kod": "TP.PKAUO.S01.F.U",
+      "aciklama": "24 ay sonrasının yıllık TÜFE beklentisi (%)",
+      "dogrulandi": true
+    },
+    "tufe5Yil": {
+      "kod": "TP.PKAUO.S01.G.U",
+      "aciklama": "5 yıl sonrasının yıllık TÜFE beklentisi (%)",
+      "dogrulandi": true
+    },
+    "faizYilSonu": {
+      "kod": "TP.PKAUO.S04.H.U",
+      "aciklama": "Cari yıl sonu TCMB politika faizi beklentisi (%)",
+      "dogrulandi": true
+    },
+    "faiz12Ay": {
+      "kod": "TP.PKAUO.S04.D.U",
+      "aciklama": "12 ay sonrası TCMB politika faizi beklentisi (%)",
+      "dogrulandi": true
+    },
+    "faiz24Ay": {
+      "kod": "TP.PKAUO.S04.E.U",
+      "aciklama": "24 ay sonrası TCMB politika faizi beklentisi (%)",
+      "dogrulandi": true
+    },
+    "beklentiHatasi": {
+      "yontem": "Anket ayından 12 (veya 24) ay sonraki gerçekleşen yıllık TÜFE (TP.TUKFIY2025.GENEL endeksinden) eksi anketteki beklenti; 21.10.2026 hesabı.",
+      "ay12_ortMutlakHataPuan": {
+        "2013-2019": 3.6,
+        "2020-2021": 34.3,
+        "2022-2023": 21.7,
+        "2024-2026": 5.0
+      },
+      "ay12_yuzde5PuanIcinde": {
+        "2013-2019": 79,
+        "2020-2021": 0,
+        "2022-2023": 21,
+        "2024-2026": 48
+      },
+      "ay24_ortMutlakHataPuan": {
+        "2013-2019": 4.9,
+        "2020-2021": 53.1,
+        "2022-2023": 27.3,
+        "2024-2026": 10.3
+      },
+      "yilSonuOcakAnketiFark": {
+        "2013": 1.0,
+        "2014": 0.8,
+        "2015": 2.0,
+        "2016": 0.3,
+        "2017": 3.5,
+        "2018": 10.7,
+        "2019": -4.6,
+        "2020": 4.6,
+        "2021": 24.9,
+        "2022": 34.5,
+        "2023": 32.3,
+        "2024": 2.3,
+        "2025": 3.9
+      },
+      "yorum": "Sakin dönemlerde (2013-2019, 2024-2026) hata 3-5 puan; şok yıllarında (2018, 2021-2023) 10-35 puan ve neredeyse hep gerçekleşen beklentiden YÜKSEK çıktı (işaret asimetrik).",
+      "ufukaGore_2013_2026": {
+        "yontem": "Yıl sonu beklentisi için anket ayına göre ufuk (12-ay); 12/24/60 ay serileri için tüm aylık anketler. Hata = gerçekleşen yıllık TÜFE - beklenti (puan). 21.10.2026 hesabı.",
+        "ufukAy": {
+          "2": {
+            "ortMutlak": 3.0,
+            "medyanIsaretli": -0.1
+          },
+          "5": {
+            "ortMutlak": 5.2,
+            "medyanIsaretli": 1.2
+          },
+          "8": {
+            "ortMutlak": 7.2,
+            "medyanIsaretli": 1.6
+          },
+          "11": {
+            "ortMutlak": 9.6,
+            "medyanIsaretli": 3.5
+          },
+          "12": {
+            "ortMutlak": 11.5,
+            "medyanIsaretli": 3.9,
+            "gercekBeklentiUstu": "%88"
+          },
+          "24": {
+            "ortMutlak": 17.3,
+            "medyanIsaretli": 8.2,
+            "gercekBeklentiUstu": "%98"
+          },
+          "60": {
+            "ortMutlak": 39.6,
+            "medyanIsaretli": 36.7,
+            "gercekBeklentiUstu": "%100",
+            "not": "yalnız 2018-2021 anketleri (n=47, tek şok dönemi): ince veri"
+          }
+        },
+        "yorum": "Hata ufukla büyüyor ve neredeyse hep gerçekleşen beklentinin üstünde. Medyan işaretli hata yaklaşık 0,33 puan/ay (12 ay 3,9; 24 ay 8,2)."
+      }
+    },
+    "politikaFaiziGuncel": {
+      "kod": "TP.APIFON4",
+      "aciklama": "TCMB politika faizi (günlük; 20.10.2026 = %37). evds-cek.mjs --dene ile doğrulandı 21.10.2026; değer anketteki Eylül PPK beklentisiyle (%37) uyumlu.",
+      "dogrulandi": true
+    }
+  }
+}
