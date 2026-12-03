@@ -10,6 +10,8 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { madenGetir } from './maden-cek.mjs';
+import { gecmisGuncelle } from './maden-gecmis.mjs';
+import { analizOzeti, gramCubuklar, trendHesapla } from './trend.mjs';
 import { uzunDonemBuyume, tufe12AyOrtalama, pencereBuyume, pencereOrtalama } from './buyume.mjs';
 
 const klasor = dirname(fileURLToPath(import.meta.url));
@@ -32,10 +34,11 @@ const ms = (t) => {
   return p[0] > 1000 ? Date.UTC(p[0], p[1] - 1, 1) : Date.UTC(p[1], p[0] - 1, 1);
 };
 
-async function istek(kod) {
+async function istek(kod, gun) {
+  const bas = gun ? new Date(bitis.getTime() - gun * 86_400_000) : baslangic;
   const url =
     `${ayar.tabanUrl}series=${encodeURIComponent(kod)}` +
-    `&startDate=${gunFormat(baslangic)}&endDate=${gunFormat(bitis)}&type=json`;
+    `&startDate=${gunFormat(bas)}&endDate=${gunFormat(bitis)}&type=json`;
   const yanit = await fetch(url, { headers: { key: anahtar } });
   const metin = await yanit.text();
   if (!yanit.ok) throw new Error(`HTTP ${yanit.status}: ${metin.slice(0, 200)}`);
@@ -237,9 +240,56 @@ async function normalMod() {
         sonTarih: gun(m.altin.guncelleme),
         ...(altinYillik !== undefined ? { yillikDegisimYaklasik: altinYillik } : {}),
       };
+      if (m.gumus) {
+        sonuc.degerler.gramGumusTL = {
+          kod: 'gold-api.com XAG x USDTRY / 31.1035',
+          son: m.gumus.gramTL,
+          sonTarih: gun(m.gumus.guncelleme),
+          onsUSD: m.gumus.onsUSD,
+        };
+      } else {
+        sonuc.hatalar.push(`gümüş: ${m.gumusHata}`);
+      }
+      sonuc.degerler.gramAltinTL.onsUSD = m.altin.onsUSD;
       sonuc.kaynak = 'TCMB EVDS + Gold-API.com';
     } catch (e) {
       sonuc.hatalar.push(`maden: ${e.message} (varsa EVDS'teki eski gram altın verisi kullanıldı)`);
+    }
+  }
+
+  // Analiz (v1.49): altın ve gümüşte teknik trend. Fiyat geçmişi Gold-API /history (GOLD_API_KEY) ile
+  // veri/maden-gecmis.json'da birikir; gram TL için EVDS günlük dolar kuru (800 gün) kullanılır.
+  if (process.env.MADEN_KAYNAK !== 'kapali') {
+    try {
+      const { gecmis, hatalar } = await gecmisGuncelle();
+      sonuc.hatalar.push(...hatalar);
+      const usdHarita = new Map(
+        satirlar(await istek(ayar.seriler.usdTL.kod, 800)).map((x) => [new Date(ms(x.tarih)).toISOString().slice(0, 10), x.deger]),
+      );
+      const analiz = {};
+      for (const [ad, sembol] of [['altin', 'XAU'], ['gumus', 'XAG']]) {
+        const ons = gecmis[sembol];
+        const gram = analizOzeti(gramCubuklar(ons, usdHarita));
+        if (!gram) continue; // 220 iş gününden az geçmiş: henüz trend yok
+        const o = trendHesapla(ons.map((x) => ({ tarih: x.t, yuksek: x.y, dusuk: x.d, kapanis: x.k })));
+        analiz[ad] = { gram, ons: o && { durum: o.durum, guc: o.guc, adx: o.adx, son: o.son, sonTarih: o.sonTarih } };
+      }
+      if (Object.keys(analiz).length) sonuc.analiz = { yontem: 'SMA50/SMA200 + 20 gün eğim + ADX(14) >= 20', ...analiz };
+    } catch (e) {
+      sonuc.hatalar.push(`analiz: ${e.message}`);
+    }
+    // Geçmiş bu çalıştırmada alınamadıysa (anahtar sınırı, ağ hatası) yayındaki önceki analiz korunur
+    if (!sonuc.analiz && process.env.ONCEKI_MARKET_URL) {
+      try {
+        const y = await fetch(process.env.ONCEKI_MARKET_URL, { signal: AbortSignal.timeout(15_000) });
+        const onceki = y.ok ? await y.json() : null;
+        if (onceki?.analiz) {
+          sonuc.analiz = onceki.analiz;
+          sonuc.hatalar.push('analiz: bu çalıştırmada hesaplanamadı, önceki analiz kullanıldı');
+        }
+      } catch (e) {
+        sonuc.hatalar.push(`önceki analiz: ${e.message}`);
+      }
     }
   }
 
