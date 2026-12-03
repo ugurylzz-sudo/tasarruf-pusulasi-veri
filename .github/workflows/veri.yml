@@ -31,6 +31,8 @@ jobs:
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
           EVDS_CIKTI: site/market.json
+          GOLD_API_KEY: ${{ secrets.GOLD_API_KEY }}
+          ONCEKI_MARKET_URL: https://ugurylzz-sudo.github.io/tasarruf-pusulasi-veri/market.json
         run: node veri/evds-cek.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
