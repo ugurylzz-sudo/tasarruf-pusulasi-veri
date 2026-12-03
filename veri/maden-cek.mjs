@@ -1,4 +1,4 @@
-// Altın ons fiyatını (USD) Gold-API.com'dan çeker, dolar kuruyla gram TL'ye çevirir.
+// Altın ve gümüş (v1.49) ons fiyatını (USD) Gold-API.com'dan çeker, dolar kuruyla gram TL'ye çevirir.
 //
 // Gold-API.com: ücretsiz, anahtarsız. Kullanım koşulları (gold-api.com/terms) API'nin web ve mobil
 // uygulamalarda dahil ticari kullanımına izin verdiğini yazar; veri "olduğu gibi" sunulur, koşullar
@@ -15,7 +15,7 @@ export const GRAM_ONS = 31.1034768;
 const TABAN = 'https://api.gold-api.com/';
 
 // Makul aralıklar (USD/ons). Bozuk veya yanlış okunmuş yanıt kullanıcıya yanlış fiyat göstermesin.
-const ARALIK = { XAU: [300, 30000] };
+const ARALIK = { XAU: [300, 30000], XAG: [3, 1000] };
 const EN_ESKI_GUN = 3;
 
 async function fiyatAl(taban, sembol) {
@@ -37,15 +37,21 @@ async function fiyatAl(taban, sembol) {
 
 /**
  * @param {{ usdTL: number, taban?: string }} girdi
- * @returns {Promise<{ altin: {onsUSD:number, gramTL:number, guncelleme:string} }>}
+ * @returns {Promise<{ altin: {onsUSD:number, gramTL:number, guncelleme:string}, gumus?: {onsUSD:number, gramTL:number, guncelleme:string}, gumusHata?: string }>}
+ * Gümüş alınamazsa altın yine döner (gumusHata dolu olur).
  */
 export async function madenGetir({ usdTL, taban = process.env.MADEN_TABAN_URL || TABAN }) {
   if (!Number.isFinite(usdTL) || usdTL < 1 || usdTL > 10000) throw new Error(`dolar kuru geçersiz: ${usdTL}`);
   const altin = await fiyatAl(taban, 'XAU');
   const gram = (onsUSD) => Math.round(((onsUSD * usdTL) / GRAM_ONS) * 100) / 100;
-  return {
-    altin: { ...altin, gramTL: gram(altin.onsUSD) },
-  };
+  const sonuc = { altin: { ...altin, gramTL: gram(altin.onsUSD) } };
+  try {
+    const gumus = await fiyatAl(taban, 'XAG');
+    sonuc.gumus = { ...gumus, gramTL: gram(gumus.onsUSD) };
+  } catch (e) {
+    sonuc.gumusHata = e.message;
+  }
+  return sonuc;
 }
 
 async function tcmbDolar() {
@@ -65,6 +71,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const m = await madenGetir({ usdTL: usd });
       console.log(`Dolar kuru: ${usd}`);
       console.log(`Altın : ${m.altin.onsUSD} USD/ons  ->  ${m.altin.gramTL} TL/gram   (güncelleme ${m.altin.guncelleme})`);
+      if (m.gumus) console.log(`Gümüş : ${m.gumus.onsUSD} USD/ons  ->  ${m.gumus.gramTL} TL/gram   (güncelleme ${m.gumus.guncelleme})`);
+      else console.log(`Gümüş alınamadı: ${m.gumusHata}`);
     } catch (e) {
       console.error('Başarısız:', e.message);
       process.exitCode = 1;
