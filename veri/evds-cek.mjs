@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { madenGetir } from './maden-cek.mjs';
 import { gecmisGuncelle } from './maden-gecmis.mjs';
 import { analizOzeti, gramCubuklar, trendHesapla } from './trend.mjs';
-import { uzunDonemBuyume, tufe12AyOrtalama, pencereBuyume, pencereOrtalama } from './buyume.mjs';
+import { uzunDonemBuyume, tufe12AyOrtalama, pencereBuyume, pencereOrtalama, donemKatlari, mevduatEndeksi, seriTamamla, aylikGram } from './buyume.mjs';
 
 const klasor = dirname(fileURLToPath(import.meta.url));
 const anahtar = process.env.EVDS_API_KEY;
@@ -257,6 +257,8 @@ async function normalMod() {
     }
   }
 
+  let gramAylik = []; // günlük altın geçmişinden aylık gram ortalaması (aşağıda, dönem kıyasında kullanılır)
+
   // Analiz (v1.49): altın ve gümüşte teknik trend. Fiyat geçmişi Gold-API /history (GOLD_API_KEY) ile
   // veri/maden-gecmis.json'da birikir; gram TL için EVDS günlük dolar kuru (800 gün) kullanılır.
   if (process.env.MADEN_KAYNAK !== 'kapali') {
@@ -266,6 +268,7 @@ async function normalMod() {
       const usdHarita = new Map(
         satirlar(await istek(ayar.seriler.usdTL.kod, 800)).map((x) => [new Date(ms(x.tarih)).toISOString().slice(0, 10), x.deger]),
       );
+      gramAylik = aylikGram(gecmis.XAU, usdHarita);
       const analiz = {};
       for (const [ad, sembol] of [['altin', 'XAU'], ['gumus', 'XAG']]) {
         const ons = gecmis[sembol];
@@ -291,6 +294,28 @@ async function normalMod() {
         sonuc.hatalar.push(`önceki analiz: ${e.message}`);
       }
     }
+  }
+
+  // Dönem kıyası (v1.52): makaleler ve "O gün alsaydım". Bütün seriler aynı ayda başlar ve biter. Altının aylık serisi geç
+  // güncellendiği için son aylar günlük altın geçmişiyle tamamlanır. Biri çekilemezse öbürleriyle devam edilir (TÜFE şart).
+  try {
+    const u = ayar.uzunSeriler;
+    const kodlar = { tufe: u.tufe.kod, gramAltinTL: u.gramAltinTL.kod, usdTL: u.usdTL.kod, eurTL: ayar.seriler.eurTL?.kod, konut: u.konut.kod, arac: u.arac.kod, mevduat: ayar.seriler.mevduatYillik.kod };
+    const seriler = {};
+    for (const [ad, kod] of Object.entries(kodlar)) {
+      if (!kod) continue;
+      try {
+        const v = await aylikSeri(kod);
+        if (!v.length) throw new Error('veri yok');
+        seriler[ad] = ad === 'mevduat' ? mevduatEndeksi(v) : ad === 'gramAltinTL' ? seriTamamla(v, gramAylik) : v;
+      } catch (e) {
+        sonuc.hatalar.push(`dönem ${ad}: ${e.message}`);
+      }
+    }
+    if (!seriler.tufe) throw new Error('TÜFE yok');
+    sonuc.donemler = donemKatlari(seriler);
+  } catch (e) {
+    sonuc.hatalar.push(`dönem kıyası: ${e.message}`);
   }
 
   if (Object.keys(sonuc.degerler).length === 0) {

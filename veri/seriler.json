@@ -8,6 +8,12 @@
       "dogrulandi": true,
       "birim": "deger"
     },
+    "eurTL": {
+      "kod": "TP.DK.EUR.S",
+      "aciklama": "EUR/TL doviz satis kuru (v1.52). Dolar serisiyle ayni grup; alinamazsa uygulama euroyu gostermez",
+      "dogrulandi": true,
+      "birim": "deger"
+    },
     "gramAltinTL": {
       "kod": "TP.ALTINPIYASA.KAP05",
       "aciklama": "EVDS Borsa Istanbul altin kapanis TL/gr. Verisi gec guncelleniyor (son kayit 25.08.2026): yalnizca bir yil onceki deger (yillik degisim) icin ve canli fiyat alinamazsa yedek olarak kullanilir. Guncel fiyat veri/maden-cek.mjs (Gold-API.com) ile hesaplanir",

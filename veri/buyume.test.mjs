@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { uzunDonemBuyume, tufe12AyOrtalama, pencereBuyume, pencereOrtalama } from './buyume.mjs';
+import { uzunDonemBuyume, tufe12AyOrtalama, pencereBuyume, pencereOrtalama, donemKatlari, mevduatEndeksi, stopajOrani, seriTamamla, aylikGram } from './buyume.mjs';
 
 // Aylık seri: baslangicYil-1 ... son yıl/ay arası; yalnız 10 yıl önceki ay ile son ay hesapta kullanılır.
 const seri = (baslangicYil, sonYil, sonAy, bas, son) => {
@@ -60,4 +60,44 @@ test('pencereOrtalama: pencere içindeki aylıkların ortalaması / bölen; penc
   const veri = [{ tarih: '2024-8', deger: 99 }, { tarih: '2024-9', deger: 40 }, { tarih: '2025-9', deger: 50 }, { tarih: '2026-9', deger: 60 }];
   assert.ok(Math.abs(pencereOrtalama(veri, 2, 100) - 0.5) < 1e-12); // 2024-9..2026-9 -> (40+50+60)/3
   assert.equal(pencereOrtalama(veri, 3, 100), null);
+});
+
+const aylik = (bas, son, f) => {
+  const l = [];
+  for (let n = bas[0] * 12 + bas[1] - 1, i = 0; n <= son[0] * 12 + son[1] - 1; n++, i++) l.push({ tarih: `${Math.floor(n / 12)}-${(n % 12) + 1}`, deger: f(i) });
+  return l;
+};
+
+test('donemKatlari: farklı ayda biten seriler aynı aya, farklı yılda başlayanlar en uzun ortak yıla çekilir', () => {
+  const a = aylik([2006, 1], [2026, 11], (i) => 100 * Math.pow(2, i / 12)); // her yıl 2 katı
+  const b = aylik([2010, 1], [2026, 5], () => 50); // sabit, Mayıs 2026'da bitiyor
+  const s = donemKatlari({ a, b });
+  assert.equal(s.bitisTarih, '2026-5');
+  assert.deepEqual(Object.keys(s.yillar), ['1', '3', '5', '10', '16']);
+  assert.equal(s.yillar[1].a, 2);
+  assert.equal(s.yillar[3].a, 8);
+  assert.equal(s.yillar[16].b, 1);
+});
+
+test('mevduatEndeksi: %12 bileşik brüt, %15 stopaj: bir yılda elle hesapla aynı', () => {
+  const e = mevduatEndeksi(aylik([2010, 1], [2011, 1], () => 12));
+  const beklenen = Math.pow(1 + (Math.pow(1.12, 1 / 12) - 1) * 0.85, 12);
+  assert.ok(Math.abs(e[12].deger / e[0].deger - beklenen) < 1e-12);
+  assert.equal(stopajOrani('2021-3'), 0.05);
+  assert.equal(stopajOrani('2026-12'), 0.175);
+});
+
+test('seriTamamla: ek kaynak son ortak ayda ana seriye ölçeklenir', () => {
+  const s = seriTamamla([{ tarih: '2026-4', deger: 100 }, { tarih: '2026-5', deger: 110 }], [{ tarih: '2026-5', deger: 100 }, { tarih: '2026-6', deger: 120 }]);
+  assert.equal(s.length, 3);
+  assert.ok(Math.abs(s[2].deger - 132) < 1e-9);
+});
+
+test('aylikGram: ay ortalaması; 10 günden az ay atılır', () => {
+  const ons = [];
+  for (let g = 1; g <= 12; g++) ons.push({ t: `2026-06-${String(g).padStart(2, '0')}`, k: 31.1034768 });
+  ons.push({ t: '2026-07-01', k: 1 });
+  const s = aylikGram(ons, new Map([['2026-06-01', 40]]));
+  assert.equal(s.length, 1);
+  assert.ok(Math.abs(s[0].deger - 40) < 1e-9);
 });
