@@ -98,7 +98,9 @@ export async function uret({ taban, anahtar, onceki, maden, bugun = iso(Date.now
   const h = {};
   for (const [ad, s] of Object.entries(SERILER)) {
     h[ad] = ac(onceki?.seriler?.[ad]);
-    const dolu = h[ad].size > 500;
+    // Önceki dosya serinin başına kadar gidiyorsa yalnız son günler çekilir; gitmiyorsa hepsi yeniden
+    const ilk = [...h[ad].keys()].sort()[0];
+    const dolu = h[ad].size > 500 && msn(ilk) - msn(s.parcalar[0][1]) < 30 * GUN;
     for (const [kod, bas, son] of s.parcalar) {
       const bitis = son ?? bugun;
       let t = dolu ? iso(Math.max(msn(bas), msn(bugun) - 60 * GUN)) : bas;
@@ -107,7 +109,8 @@ export async function uret({ taban, anahtar, onceki, maden, bugun = iso(Date.now
         const b = iso(Math.min(msn(t) + 730 * GUN, msn(bitis)));
         try {
           for (const [g, v] of await evds(taban, anahtar, kod, t, b)) {
-            const x = v / s.bol;
+            // Döviz serileri 2005 öncesinde eski lirayla gelir (1.000.000 eski lira = 1 lira)
+            const x = v / s.bol / (g < '2005-01-01' && v / s.bol > 10_000 ? 1e6 : 1);
             if (x >= s.aralik[0] && x <= s.aralik[1]) h[ad].set(g, x);
           }
         } catch (e) {
