@@ -34,12 +34,25 @@ const ms = (t) => {
   return p[0] > 1000 ? Date.UTC(p[0], p[1] - 1, 1) : Date.UTC(p[1], p[0] - 1, 1);
 };
 
+/** Bağlantı kopması ve geçici sunucu hatasında 3 kez daha dener; tek kopukluk dolar gibi bir seriyi dosyadan düşürmesin. */
+async function getir(url) {
+  for (let deneme = 0; ; deneme++) {
+    try {
+      const yanit = await fetch(url, { headers: { key: anahtar }, signal: AbortSignal.timeout(20_000) });
+      if (deneme >= 3 || (yanit.status < 500 && yanit.status !== 429)) return yanit;
+    } catch (e) {
+      if (deneme >= 3) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 2000 * (deneme + 1)));
+  }
+}
+
 async function istek(kod, gun) {
   const bas = gun ? new Date(bitis.getTime() - gun * 86_400_000) : baslangic;
   const url =
     `${ayar.tabanUrl}series=${encodeURIComponent(kod)}` +
     `&startDate=${gunFormat(bas)}&endDate=${gunFormat(bitis)}&type=json`;
-  const yanit = await fetch(url, { headers: { key: anahtar } });
+  const yanit = await getir(url);
   const metin = await yanit.text();
   if (!yanit.ok) throw new Error(`HTTP ${yanit.status}: ${metin.slice(0, 200)}`);
   try {
@@ -113,7 +126,7 @@ async function aylikSeri(kod) {
   const url =
     `${ayar.tabanUrl}series=${encodeURIComponent(kod)}&startDate=01-01-1990&endDate=${gunFormat(new Date())}` +
     `&frequency=5&aggregationTypes=avg&type=json`;
-  const yanit = await fetch(url, { headers: { key: anahtar } });
+  const yanit = await getir(url);
   const metin = await yanit.text();
   if (!yanit.ok) throw new Error(`HTTP ${yanit.status}: ${metin.slice(0, 120)}`);
   return satirlar(JSON.parse(metin));
